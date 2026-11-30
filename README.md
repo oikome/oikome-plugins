@@ -11,8 +11,11 @@ status grants no additional permissions.
 
 `scripts/build.py` validates every package, creates a deterministic ZIP per
 package version and writes `index.json`. Each index entry carries the complete
-manifest, versioned download URL, byte size and SHA-256 digest. No generated ZIP
-or index is committed to the source repository.
+manifest, versioned download URL, byte size and SHA-256 digest. The index also
+carries `categories.json`: the category ids and their names in every app
+language. A manifest chooses one category by id and may add free-form `tags`, so
+a new category needs a catalog change, not an application change. No generated
+ZIP or index is committed to the source repository.
 
 The catalog workflow publishes those files to the `catalog` GitHub Release.
 Oikome reads `releases/latest/download/index.json`, downloads the selected

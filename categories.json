@@ -1,0 +1,80 @@
+[
+  {
+    "id": "notes",
+    "names": {
+      "en": "Notes & Documents",
+      "zh-Hans": "笔记与文档",
+      "zh-Hant": "筆記與文件",
+      "ja": "ノートとドキュメント",
+      "ko": "노트 및 문서",
+      "de": "Notizen und Dokumente",
+      "fr": "Notes et documents",
+      "ru": "Заметки и документы"
+    }
+  },
+  {
+    "id": "finance",
+    "names": {
+      "en": "Finance",
+      "zh-Hans": "财务",
+      "zh-Hant": "財務",
+      "ja": "ファイナンス",
+      "ko": "재무",
+      "de": "Finanzen",
+      "fr": "Finances",
+      "ru": "Финансы"
+    }
+  },
+  {
+    "id": "health",
+    "names": {
+      "en": "Health",
+      "zh-Hans": "健康",
+      "zh-Hant": "健康",
+      "ja": "健康",
+      "ko": "건강",
+      "de": "Gesundheit",
+      "fr": "Santé",
+      "ru": "Здоровье"
+    }
+  },
+  {
+    "id": "photos",
+    "names": {
+      "en": "Photos & Media",
+      "zh-Hans": "照片与媒体",
+      "zh-Hant": "照片與媒體",
+      "ja": "写真とメディア",
+      "ko": "사진 및 미디어",
+      "de": "Fotos und Medien",
+      "fr": "Photos et médias",
+      "ru": "Фото и медиа"
+    }
+  },
+  {
+    "id": "smart-home",
+    "names": {
+      "en": "Smart Home",
+      "zh-Hans": "智能家居",
+      "zh-Hant": "智慧家庭",
+      "ja": "スマートホーム",
+      "ko": "스마트 홈",
+      "de": "Smart Home",
+      "fr": "Maison connectée",
+      "ru": "Умный дом"
+    }
+  },
+  {
+    "id": "other",
+    "names": {
+      "en": "Other",
+      "zh-Hans": "其他",
+      "zh-Hant": "其他",
+      "ja": "その他",
+      "ko": "기타",
+      "de": "Andere",
+      "fr": "Autre",
+      "ru": "Другое"
+    }
+  }
+]

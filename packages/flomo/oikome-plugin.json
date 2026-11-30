@@ -3,6 +3,8 @@
   "name": "flomo",
   "by": "Oikome",
   "version": "1.0.0",
+  "category": "notes",
+  "tags": ["flomo", "notes", "import"],
   "description": "Import a flomo HTML export into a collection you choose, and optionally show recent notes on Home.",
   "capabilities": {
     "sources": [

@@ -3,6 +3,8 @@
   "name": "Spending by category",
   "by": "Oikome",
   "version": "1.0.0",
+  "category": "finance",
+  "tags": ["spending", "charts"],
   "description": "Add this card on Home and choose a table with a date, amount and category. It totals the 30 days up to the latest entry, largest category first.",
   "capabilities": {
     "cards": [

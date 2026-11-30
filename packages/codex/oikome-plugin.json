@@ -3,6 +3,8 @@
   "name": "Codex",
   "by": "Oikome",
   "version": "1.0.0",
+  "category": "other",
+  "tags": ["ai", "mcp", "cli"],
   "description": "Connect Codex CLI to Oikome over MCP, with only the collections you choose.",
   "capabilities": {
     "mcpClients": [
