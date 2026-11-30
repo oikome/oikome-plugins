@@ -3,6 +3,8 @@
   "name": "RAW Preview",
   "by": "Oikome",
   "version": "1.0.0",
+  "category": "photos",
+  "tags": ["raw", "photos", "preview"],
   "description": "Shows the picture a camera stored inside its RAW file (CR2, CR3, NEF, ARW, DNG, ORF, PEF, RAF). The RAW file is only read.",
   "capabilities": {
     "preview": [

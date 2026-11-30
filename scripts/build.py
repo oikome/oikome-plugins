@@ -58,7 +58,12 @@ def build_package(package: Path) -> dict:
 def main() -> None:
     OUT.mkdir(exist_ok=True)
     entries = [build_package(package) for package in sorted((ROOT / "packages").iterdir()) if package.is_dir()]
-    index = {"schemaVersion": 1, "plugins": entries}
+    categories = json.loads((ROOT / "categories.json").read_text())
+    category_ids = {category["id"] for category in categories}
+    assert len(category_ids) == len(categories)
+    assert all("en" in category["names"] for category in categories)
+    assert all(entry["manifest"].get("category") in category_ids for entry in entries)
+    index = {"schemaVersion": 1, "categories": categories, "plugins": entries}
     (OUT / "index.json").write_text(json.dumps(index, ensure_ascii=False, indent=2) + "\n")
     print(f"Built {len(entries)} official plugin packages in {OUT}")
 

@@ -3,6 +3,8 @@
   "name": "Photo memories",
   "by": "Oikome",
   "version": "1.0.0",
+  "category": "photos",
+  "tags": ["memories", "photos"],
   "description": "Add this card on Home and choose a photo collection with taken dates. It picks a real photo near this day from an earlier year and opens its collection when selected.",
   "capabilities": {
     "cards": [
