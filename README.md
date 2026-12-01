@@ -9,7 +9,11 @@ status grants no additional permissions.
 
 ## Catalog and releases
 
-`scripts/build.py` validates every package, creates a deterministic ZIP per
+Run `python3 scripts/build.py --check` to validate every manifest and package
+without writing any files. It applies the same manifest fields, capability
+limits, safe paths and MCP configuration rules as installation in Oikome.
+
+`python3 scripts/build.py` performs those checks, creates a deterministic ZIP per
 package version and writes `index.json`. Each index entry carries the complete
 manifest, versioned download URL, byte size and SHA-256 digest. The index also
 carries `categories.json`: the category ids and their names in every app
