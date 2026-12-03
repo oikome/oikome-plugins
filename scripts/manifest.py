@@ -60,6 +60,31 @@ def safe_path(path):
     )
 
 
+def valid_network_domain(value):
+    if type(value) is not str or not value or len(value) > 253 or "." not in value or value == "localhost":
+        return False
+    if not value.isascii() or value.lower() != value or any(not (char.islower() or char.isdigit() or char in ".-") for char in value):
+        return False
+    try:
+        import ipaddress
+        ipaddress.ip_address(value)
+        return False
+    except ValueError:
+        pass
+    # URL parsers read a name ending in a number, such as 1.2.3, as an IPv4
+    # address. No top-level domain is all digits.
+    if value.rsplit(".", 1)[-1].isdigit():
+        return False
+    return all(
+        part
+        and len(part) <= 63
+        and not part.startswith("-")
+        and not part.endswith("-")
+        and all(char.isascii() and (char.islower() or char.isdigit() or char == "-") for char in part)
+        for part in value.split(".")
+    )
+
+
 def valid_language(tag):
     return (
         type(tag) is str
@@ -100,7 +125,7 @@ def validate_client_config(config, key):
 
 def validate_manifest(package: Path) -> dict:
     manifest = json.loads((package / "oikome-plugin.json").read_text())
-    manifest = object_at(manifest, "manifest", {"id", "name", "by", "version", "minAppVersion", "platforms", "description", "category", "tags", "reads", "card", "entry", "capabilities", "translations"})
+    manifest = object_at(manifest, "manifest", {"id", "name", "by", "version", "minAppVersion", "platforms", "description", "category", "tags", "reads", "card", "entry", "capabilities", "network", "translations"})
     require(valid_id(manifest.get("id")), "the plugin id is invalid")
     require(manifest["id"] == package.name, "the plugin id must equal its package folder")
     string_at(manifest.get("name"), "name", 60)
@@ -156,11 +181,33 @@ def validate_manifest(package: Path) -> dict:
     source_ids = set()
     for index, source in enumerate(sources):
         key = f"sources[{index}]"
-        source = object_at(source, key, {"id", "name", "kind"})
+        source = object_at(source, key, {"id", "name", "kind", "entry"})
         require(valid_id(source.get("id")) and source["id"] not in source_ids, f"{key}.id is invalid or repeated")
         source_ids.add(source["id"])
         string_at(source.get("name"), f"{key}.name", 60)
         require(source.get("kind") in SOURCE_KINDS, f"{key}.kind is invalid")
+        if "entry" in source:
+            require(safe_path(source["entry"]) and source["entry"].endswith(".wasm"), f"{key}.entry is invalid")
+            require((package / source["entry"]).read_bytes().startswith(b"\0asm"), f"{key}.entry is not WebAssembly")
+    if "network" in manifest:
+        network = object_at(manifest["network"], "network", {"domains", "secrets"})
+        domains = network.get("domains", [])
+        secrets = network.get("secrets", [])
+        require(type(domains) is list and 1 <= len(domains) <= 16, "network.domains must have 1 to 16 entries")
+        require(type(secrets) is list and len(secrets) <= 16, "network.secrets must have up to 16 entries")
+        require(any("entry" in source for source in sources), "network access needs a source's WebAssembly entry")
+        unique = set()
+        for index, domain in enumerate(domains):
+            require(valid_network_domain(domain) and domain not in unique, f"network.domains[{index}] is invalid or repeated")
+            unique.add(domain)
+        secret_ids = set()
+        for index, secret in enumerate(secrets):
+            key = f"network.secrets[{index}]"
+            secret = object_at(secret, key, {"id", "domains"})
+            require(valid_id(secret.get("id")) and secret["id"] not in secret_ids, f"{key}.id is invalid or repeated")
+            secret_ids.add(secret["id"])
+            targets = secret.get("domains", [])
+            require(type(targets) is list and bool(targets) and all(target in unique for target in targets), f"{key}.domains must be declared network domains")
     preview_ids = set()
     for index, preview in enumerate(previews):
         key = f"preview[{index}]"
