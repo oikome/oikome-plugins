@@ -32,6 +32,21 @@ The `note-count` package is intentionally not embedded in Oikome. It exercises
 the external-official path: browse the official catalog, download, install, add
 its Home card and explicitly choose what it may read.
 
+## System support and application compatibility
+
+A manifest may declare `platforms`, keyed by `macos`, `windows`, `linux`, `ios`,
+`android` or `harmonyos`, with `stable` or `beta` for each supported system. An
+omitted system is unsupported, and an empty object is invalid. A manifest from
+before this field defaults to stable support on macOS, Windows and Linux, with
+no phone support. `minAppVersion` is an optional `major.minor.patch` Oikome
+version; three numeric parts are required when it is present. Oikome hides
+unavailable offers and refuses installation when the data center's system or
+application version does not meet these declarations.
+
+iPhone support is limited to official card packages reviewed with and bundled
+into the app release. The phone does not download plugin pages from the data
+center or offer plugin installation.
+
 ## Package kinds
 
 Dashboard cards use the existing browser sandbox. Source declarations configure

@@ -14,6 +14,8 @@ KINDS = {"html", "js", "css", "json", "svg", "png", "jpg", "jpeg", "webp", "gif"
 SHAPES = {"table", "photos", "notes", "series", "any"}
 COLUMNS = {"date", "number", "text", "image", "bool"}
 SOURCE_KINDS = {"files", "rustfs", "photos", "notes", "csv", "flomo-export", "flomo-mcp", "notion"}
+PLATFORMS = {"macos", "windows", "linux", "ios", "android", "harmonyos"}
+SUPPORT = {"stable", "beta"}
 
 
 def require(condition, message):
@@ -98,7 +100,7 @@ def validate_client_config(config, key):
 
 def validate_manifest(package: Path) -> dict:
     manifest = json.loads((package / "oikome-plugin.json").read_text())
-    manifest = object_at(manifest, "manifest", {"id", "name", "by", "version", "description", "category", "tags", "reads", "card", "entry", "capabilities", "translations"})
+    manifest = object_at(manifest, "manifest", {"id", "name", "by", "version", "minAppVersion", "platforms", "description", "category", "tags", "reads", "card", "entry", "capabilities", "translations"})
     require(valid_id(manifest.get("id")), "the plugin id is invalid")
     require(manifest["id"] == package.name, "the plugin id must equal its package folder")
     string_at(manifest.get("name"), "name", 60)
@@ -106,6 +108,16 @@ def validate_manifest(package: Path) -> dict:
     require(manifest["by"] == "Oikome", "official packages name Oikome as their maker")
     version = string_at(manifest.get("version"), "version", 20)
     require(all(char.isascii() and (char.isalnum() or char in ".-+") for char in version), "version is invalid")
+    if "minAppVersion" in manifest:
+        minimum = string_at(manifest["minAppVersion"], "minAppVersion", 20)
+        parts = minimum.split(".")
+        require(len(parts) == 3 and all(part and part.isascii() and part.isdigit() for part in parts), "minAppVersion must be three numeric parts, such as 0.3.0")
+    if "platforms" in manifest:
+        platforms = manifest["platforms"]
+        require(type(platforms) is dict and bool(platforms), "platforms must name at least one supported system")
+        for platform, support in platforms.items():
+            require(platform in PLATFORMS, f"platforms.{platform} is not a supported system name")
+            require(type(support) is str and support in SUPPORT, f"platforms.{platform} has invalid value {support}; expected stable or beta")
     string_at(manifest.get("description", ""), "description", 300, False)
     if "category" in manifest:
         category = string_at(manifest["category"], "category", 40)
