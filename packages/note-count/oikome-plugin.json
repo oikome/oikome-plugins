@@ -2,7 +2,13 @@
   "id": "note-count",
   "name": "Note count",
   "by": "Oikome",
-  "version": "1.0.0",
+  "version": "1.0.1",
+  "minAppVersion": "0.1.0",
+  "platforms": {
+    "macos": "stable",
+    "windows": "beta",
+    "linux": "stable"
+  },
   "category": "notes",
   "tags": ["notes", "counts"],
   "description": "Show how many notes the collections you chose hold, and how many arrived in the last seven days.",
