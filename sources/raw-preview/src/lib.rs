@@ -785,6 +785,25 @@ mod tests {
         let made = render(fuji(0xFFFF_FF00, 4096)).unwrap();
         assert_eq!(made.0, picture);
 
+        // A Panasonic RW2 file: TIFF with a mark of its own (`IIU`), its
+        // picture held as the data of a JpgFromRaw entry.
+        let panasonic = jpeg(0xC0, 5776, 4336, 150_000, &jpeg(0xC0, 160, 120, 16, &[]));
+        let at = 0x18 + 2 + 2 * 12 + 4;
+        let mut held = 0x002Eu16.to_le_bytes().to_vec();
+        held.extend(7u16.to_le_bytes());
+        held.extend((panasonic.len() as u32).to_le_bytes());
+        held.extend((at as u32).to_le_bytes());
+        let mut rw2 = b"IIU\x00\x18\x00\x00\x00".to_vec();
+        rw2.resize(0x18, 0);
+        rw2.extend(directory(&[entry(0x0112, false, 1), held], 0));
+        assert_eq!(rw2.len(), at);
+        rw2.extend(&panasonic);
+        // The sensor's data after it.
+        rw2.extend(vec![0x3C; 50_000]);
+        let made = render(rw2).unwrap();
+        assert_eq!(made.0, panasonic);
+        assert_eq!(made.1, Some(1));
+
         // A Canon CR3 file: boxes, as in MP4. The full-size picture is its
         // first track; the sensor's data, another track, is not a picture.
         let (file, full, _) = canon_raw(true);
