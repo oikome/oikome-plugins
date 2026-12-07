@@ -28,9 +28,8 @@ index, and then uses the ordinary plugin installation lifecycle. HTTPS and the
 release digest provide transport and content integrity; publisher signing is a
 separate future trust feature.
 
-The `note-count` package is intentionally not embedded in Oikome. It exercises
-the external-official path: browse the official catalog, download, install, add
-its Home card and explicitly choose what it may read.
+Packages must address a concrete user need and validate real data behavior in
+the main repository. Do not add packages merely to demonstrate the catalog.
 
 ## System support and application compatibility
 
