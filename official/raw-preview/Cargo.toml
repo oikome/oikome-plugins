@@ -1,8 +1,8 @@
 # The RAW Preview plugin's code: a WebAssembly component of the world
-# `preview` (wit/preview.wit). `scripts/build-raw-preview.sh` builds it for
-# wasm32-unknown-unknown, makes it a component and writes
-# packages/raw-preview/preview.wasm, which is the file Oikome runs.
-# `cargo test` here tries the reader on this computer.
+# `preview` (wit/preview.wit). `scripts/build.py` builds it for
+# wasm32-unknown-unknown and makes it the component its package ships as
+# preview.wasm, the file Oikome runs. `cargo test` here tries the reader on
+# this computer.
 [package]
 name = "oikome-raw-preview"
 version = "1.0.0"

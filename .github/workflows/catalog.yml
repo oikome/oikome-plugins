@@ -1,4 +1,4 @@
-name: Official plugin catalog
+name: Plugin catalog
 
 on:
   push:
@@ -9,20 +9,28 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
   group: catalog
   cancel-in-progress: false
 
 jobs:
-  publish:
+  # Builds the versions not yet published, running the plugins' own build
+  # steps, with no right to change the repository or its releases.
+  build:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
       - uses: actions/setup-python@v6
         with:
           python-version: "3.13"
+      - uses: actions/setup-node@v6
+        with:
+          node-version: "24"
+      - run: rustup target add wasm32-unknown-unknown
       - name: Read the published catalog
         env:
           GH_TOKEN: ${{ github.token }}
@@ -41,14 +49,41 @@ jobs:
           if [ -f previous/catalog.json ]; then args+=(--previous previous/catalog.json); fi
           if [ -f previous/assets.json ]; then args+=(--assets previous/assets.json); fi
           python3 scripts/build.py "${args[@]}"
+      - uses: actions/upload-artifact@v6
+        with:
+          name: catalog
+          path: |
+            dist/*.zip
+            dist/*.json
+            dist/upload.txt
+          if-no-files-found: error
+          retention-days: 7
+
+  # Uploads what was built; runs none of the plugins' code.
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v6
+        with:
+          name: catalog
+          path: dist
       - name: Publish the rolling catalog release
         env:
           GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
         run: |
           if ! gh release view catalog >/dev/null 2>&1; then
-            gh release create catalog --title "Official plugin catalog" --notes "Versioned official Oikome plugin packages."
+            gh release create catalog --title "Oikome plugin catalog" --notes "Oikome's and the community's plugin packages, and the catalog Oikome reads."
           fi
-          # Only new or changed packages: uploading one again resets its count.
+          # Only versions not yet published, with the catalog files:
+          # uploading a package again would reset its download count.
           while read -r name; do
-            gh release upload catalog "dist/$name" --clobber
+            case "$name" in
+              *[!a-z0-9.-]* | .*) echo "Not a catalog file: $name"; exit 1 ;;
+              *.zip | *.json) gh release upload catalog "dist/$name" --clobber ;;
+              *) echo "Not a catalog file: $name"; exit 1 ;;
+            esac
           done < dist/upload.txt
