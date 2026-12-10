@@ -150,6 +150,17 @@ is developed and no RAW decoder is used. It is a Rust crate built against
 `crates/oikome-sandbox/wit/preview.wit`; `cargo test` in its folder tries the
 reader on this computer, and the build writes its component as `preview.wasm`.
 
+## Notion
+
+`official/notion` syncs Notion pages and databases as Markdown files, their
+attachments, and one CSV per data source. It is a Rust crate built against
+`wit/source.wit`, a copy of the main repository's
+`crates/oikome-sandbox/wit/source.wit`; the build writes its component as
+`connector.wasm`, which reaches Notion only through Oikome, at the sites its
+manifest declares. `cargo test --features native` in its folder runs its
+tests on this computer; with `OIKOME_TEST_NOTION_TOKEN` and
+`OIKOME_TEST_NOTION_PAGE` set, they also sync a real Notion page.
+
 ## Oikome's own plugins
 
 1. Create `official/<id>/oikome-plugin.json` and its files.

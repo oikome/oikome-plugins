@@ -1,0 +1,44 @@
+# The Notion plugin's code: a WebAssembly component of the world `source`
+# (wit/source.wit). `scripts/build.py` builds it for wasm32-unknown-unknown
+# and makes it the component its package ships as connector.wasm, which
+# reaches Notion only through Oikome. `cargo test --features native` runs
+# the tests on this computer; the real-account tests run only when
+# OIKOME_TEST_NOTION_TOKEN and OIKOME_TEST_NOTION_PAGE are set.
+[package]
+name = "oikome-notion"
+version = "0.0.0"
+edition = "2021"
+license = "Apache-2.0"
+publish = false
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[features]
+# The code that runs on this computer rather than in Oikome's sandbox.
+native = ["dep:reqwest", "dep:tokio", "dep:zeroize"]
+
+[dependencies]
+async-trait = "0.1"
+futures = "0.3"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+reqwest = { version = "0.12", default-features = false, features = ["json", "stream", "rustls-tls"], optional = true }
+tokio = { version = "1", features = ["rt", "time"], optional = true }
+zeroize = { version = "1", optional = true }
+
+[target.'cfg(target_arch = "wasm32")'.dependencies]
+wit-bindgen = { version = "0.63", default-features = false, features = ["macros", "realloc"] }
+
+[dev-dependencies]
+tempfile = "3"
+tokio = { version = "1", features = ["full"] }
+
+[profile.release]
+opt-level = "s"
+lto = true
+strip = true
+panic = "abort"
+codegen-units = 1
+
+[workspace]
