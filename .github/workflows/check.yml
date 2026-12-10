@@ -44,3 +44,6 @@ jobs:
       - name: RAW Preview's reader
         working-directory: official/raw-preview
         run: cargo test --locked
+      - name: Notion's sync
+        working-directory: official/notion
+        run: cargo test --locked --features native
