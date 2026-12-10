@@ -1,0 +1,14 @@
+{
+  "deprecated": [],
+  "removed": [
+    {
+      "id": "note-count",
+      "reason": "Oikome no longer publishes this plugin."
+    },
+    {
+      "id": "spending-by-category",
+      "reason": "Oikome no longer publishes this plugin."
+    }
+  ],
+  "blocked": []
+}
