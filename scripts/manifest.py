@@ -125,7 +125,7 @@ def validate_client_config(config, key):
 
 def validate_manifest(package: Path) -> dict:
     manifest = json.loads((package / "oikome-plugin.json").read_text())
-    manifest = object_at(manifest, "manifest", {"id", "name", "by", "version", "minAppVersion", "platforms", "description", "category", "tags", "reads", "card", "entry", "capabilities", "network", "translations"})
+    manifest = object_at(manifest, "manifest", {"id", "name", "by", "version", "minAppVersion", "manifestVersion", "platforms", "description", "category", "tags", "reads", "card", "entry", "capabilities", "network", "translations"})
     require(valid_id(manifest.get("id")), "the plugin id is invalid")
     require(manifest["id"] == package.name, "the plugin id must equal its package folder")
     string_at(manifest.get("name"), "name", 60)
@@ -137,6 +137,10 @@ def validate_manifest(package: Path) -> dict:
         minimum = string_at(manifest["minAppVersion"], "minAppVersion", 20)
         parts = minimum.split(".")
         require(len(parts) == 3 and all(part and part.isascii() and part.isdigit() for part in parts), "minAppVersion must be three numeric parts, such as 0.3.0")
+    if "manifestVersion" in manifest:
+        # The plugin interface the package is written for. Only 1 exists; a
+        # package written for 1 leaves it out, which older Oikome requires.
+        require(manifest["manifestVersion"] == 1 and type(manifest["manifestVersion"]) is int, "manifestVersion must be 1")
     if "platforms" in manifest:
         platforms = manifest["platforms"]
         require(type(platforms) is dict and bool(platforms), "platforms must name at least one supported system")
