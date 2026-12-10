@@ -9,14 +9,38 @@ permissions:
   contents: read
 
 jobs:
-  packages:
+  plugins:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
+        with:
+          # A pull request is read against the branch it goes into.
+          fetch-depth: 0
+          persist-credentials: false
       - uses: actions/setup-python@v6
         with:
           python-version: "3.13"
-      - run: python3 scripts/build.py
+      - uses: actions/setup-node@v6
+        with:
+          node-version: "24"
+      - run: rustup target add wasm32-unknown-unknown
+      - name: Build and check every plugin
+        env:
+          BASE: ${{ github.base_ref }}
+          AUTHOR: ${{ github.event.pull_request.user.login }}
+          ASSOCIATION: ${{ github.event.pull_request.author_association }}
+        run: |
+          args=(--check)
+          if [ -n "$BASE" ]; then
+            args+=(--base "origin/$BASE")
+            # Maintainers may change anything; anyone else's pull request
+            # adds or changes one community plugin of their own.
+            case "$ASSOCIATION" in
+              OWNER | MEMBER | COLLABORATOR) ;;
+              *) args+=(--author "$AUTHOR") ;;
+            esac
+          fi
+          python3 scripts/build.py "${args[@]}"
       - name: RAW Preview's reader
-        working-directory: sources/raw-preview
+        working-directory: official/raw-preview
         run: cargo test --locked

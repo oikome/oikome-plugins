@@ -123,14 +123,18 @@ def validate_client_config(config, key):
     require(config["file"].endswith("." + config["format"]), f"{key}.file must match its format")
 
 
-def validate_manifest(package: Path) -> dict:
+def validate_manifest(package: Path, official: bool = True) -> dict:
+    """The manifest of a built package, whose files are all in `package`."""
     manifest = json.loads((package / "oikome-plugin.json").read_text())
     manifest = object_at(manifest, "manifest", {"id", "name", "by", "version", "minAppVersion", "manifestVersion", "platforms", "description", "category", "tags", "reads", "card", "entry", "capabilities", "network", "translations"})
     require(valid_id(manifest.get("id")), "the plugin id is invalid")
     require(manifest["id"] == package.name, "the plugin id must equal its package folder")
     string_at(manifest.get("name"), "name", 60)
     string_at(manifest.get("by"), "by", 60)
-    require(manifest["by"] == "Oikome", "official packages name Oikome as their maker")
+    if official:
+        require(manifest["by"] == "Oikome", "Oikome's own plugins name Oikome as their maker")
+    else:
+        require("oikome" not in manifest["by"].lower(), "only Oikome's own plugins name Oikome as their maker")
     version = string_at(manifest.get("version"), "version", 20)
     require(all(char.isascii() and (char.isalnum() or char in ".-+") for char in version), "version is invalid")
     if "minAppVersion" in manifest:
@@ -166,6 +170,9 @@ def validate_manifest(package: Path) -> dict:
         card = object_at(manifest.get("card", {}), "card", {"width", "height"})
         cards = [{"id": "card", "name": manifest["name"], "reads": reads["what"], "shape": reads["shape"], "columns": reads.get("columns", []), "width": card.get("width", 4), "height": card.get("height", 240), "entry": manifest.get("entry", "index.html")}]
     require(cards or sources or previews or clients, "a plugin must declare at least one capability")
+    # An MCP client changes a file on the owner's computer or gives them a
+    # command to run, outside any sandbox: only Oikome's own plugins have one.
+    require(official or not clients, "MCP clients are Oikome's own; community plugins offer cards, sources and previews")
     for kind, values in (("cards", cards), ("sources", sources), ("preview", previews), ("mcpClients", clients)):
         require(len(values) <= 16, f"a plugin declares up to 16 {kind}")
     card_ids = set()

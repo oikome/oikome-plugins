@@ -1,0 +1,34 @@
+name: Report a plugin
+description: A plugin that is harmful, broken or no longer maintained.
+title: "Report: "
+body:
+  - type: input
+    id: plugin
+    attributes:
+      label: Plugin
+      description: Its folder, such as community/step-counter.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: Shown on the plugin in Oikome's Plugins page.
+  - type: dropdown
+    id: problem
+    attributes:
+      label: What is wrong
+      options:
+        - It is harmful (it reads, sends or changes what it should not)
+        - It is broken
+        - It is no longer maintained
+        - Something else
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: Details
+      description: What you saw, and how to see it again. Leave out your data, keys and passwords.
+    validations:
+      required: true
