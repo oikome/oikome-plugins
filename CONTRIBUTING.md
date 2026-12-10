@@ -87,3 +87,6 @@ Use the "Report a plugin" issue form for a plugin that is harmful, broken or
 no longer maintained. Maintainers can mark a plugin as no longer maintained,
 remove it from the catalog, or block it, which turns it off wherever it is
 installed until it is no longer blocked.
+
+A vulnerability, in a plugin or in how Oikome runs plugins, is reported
+privately instead, as [SECURITY.md](SECURITY.md) says.
